@@ -1,7 +1,6 @@
 
 import os
 import telebot
-import requests
 
 TOKEN = os.getenv("BOT_TOKEN")
 SOURCE_CHANNEL = -1006026224368
@@ -21,6 +20,7 @@ def main():
             if post.chat.id == SOURCE_CHANNEL and post.text:
                 for line in post.text.splitlines():
                     line = line.strip()
+
                     if line.startswith(("https://t.me/proxy?", "tg://proxy?")):
                         proxies.append(line)
 
@@ -40,7 +40,7 @@ def main():
         "Security : Secure Connection\n"
         "Status   : Stable and Reliable\n"
         "Traffic  : Unlimited Access\n"
-        f'<a href="{proxy}">Connect to proxy : پروکسی</a>\n\n'
+        f'Connect to proxy : <a href="{proxy}">پروکسی</a>\n\n'
         "@AvorelProxy"
     )
 
@@ -51,8 +51,9 @@ def main():
         disable_web_page_preview=True
     )
 
-    print("Published:", proxy)
+    print("Published successfully")
 
 if __name__ == "__main__":
     main()
+
 
