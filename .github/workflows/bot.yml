@@ -3,7 +3,7 @@ name: Avorel Proxy Auto
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '0,30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -41,4 +41,5 @@ jobs:
           git add state.json
           git diff --cached --quiet || git commit -m "Update proxy queue"
           git push
+
 
