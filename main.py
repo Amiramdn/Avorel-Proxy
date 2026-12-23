@@ -1,35 +1,74 @@
 
 import os
+import re
+import json
+import html
 import telebot
 
 TOKEN = os.getenv("BOT_TOKEN")
 SOURCE_CHANNEL = -1006026224368
 TARGET_CHANNEL = "@AvorelProxy"
+STATE_FILE = "state.json"
 
 bot = telebot.TeleBot(TOKEN)
 
-def main():
-    updates = bot.get_updates(limit=100, timeout=10)
 
-    proxies = []
+def load_state():
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    return {
+        "last_update_id": 0,
+        "queue": [],
+        "seen": []
+    }
+
+
+def save_state(state):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def extract_proxies(post):
+    content = post.text or post.caption or ""
+
+    pattern = r'(?:https://t\.me/proxy\?[^\s<>"\']+|tg://proxy\?[^\s<>"\']+)'
+
+    return re.findall(pattern, content)
+
+
+def main():
+    state = load_state()
+
+    updates = bot.get_updates(
+        offset=state["last_update_id"] + 1,
+        limit=100,
+        timeout=10
+    )
 
     for update in updates:
-        if update.channel_post:
-            post = update.channel_post
+        state["last_update_id"] = max(
+            state["last_update_id"],
+            update.update_id
+        )
 
-            if post.chat.id == SOURCE_CHANNEL and post.text:
-                for line in post.text.splitlines():
-                    line = line.strip()
+        post = update.channel_post
 
-                    if line.startswith(("https://t.me/proxy?", "tg://proxy?")):
-                        proxies.append(line)
+        if post and post.chat.id == SOURCE_CHANNEL:
+            for proxy in extract_proxies(post):
+                proxy = proxy.rstrip(".,،؛")
 
-    proxies = list(dict.fromkeys(proxies))
+                if proxy not in state["seen"]:
+                    state["queue"].append(proxy)
+                    state["seen"].append(proxy)
 
-    if not proxies:
-        raise RuntimeError("No proxy links found in source channel updates")
+    if not state["queue"]:
+        save_state(state)
+        print("No proxies waiting")
+        return
 
-    proxy = proxies[0]
+    proxy = state["queue"][0]
 
     if proxy.startswith("tg://"):
         proxy = "https://t.me/proxy?" + proxy.split("?", 1)[1]
@@ -40,7 +79,7 @@ def main():
         "Security : Secure Connection\n"
         "Status   : Stable and Reliable\n"
         "Traffic  : Unlimited Access\n"
-        f'Connect to proxy : <a href="{proxy}">پروکسی</a>\n\n'
+        f'Connect to proxy : <a href="{html.escape(proxy, quote=True)}">پروکسی</a>\n\n'
         "@AvorelProxy"
     )
 
@@ -51,9 +90,14 @@ def main():
         disable_web_page_preview=True
     )
 
+    state["queue"].pop(0)
+    save_state(state)
+
     print("Published successfully")
 
+
 if __name__ == "__main__":
-    
+    main()
+
 
 
