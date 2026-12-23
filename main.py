@@ -1,38 +1,44 @@
 
+import os
 import requests
 import telebot
-from datetime import datetime
+from datetime import datetime, timezone
+from urllib.parse import urlparse, parse_qs
 
 TOKEN = os.getenv("BOT_TOKEN")
 CHANNEL = "@AvorelProxy"
 
-bot = telebot.TeleBot(TOKEN)
+SOURCE = "https://raw.githubusercontent.com/tgmtproxy/telegram-mtproto-proxy-list/main/proxies.txt"
 
-SOURCES = [
-    "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/tg.txt"
-]
+def main():
+    if not TOKEN:
+        raise RuntimeError("BOT_TOKEN is missing")
 
-def get_proxies():
+    response = requests.get(SOURCE, timeout=30)
+    response.raise_for_status()
+
     proxies = []
-    for url in SOURCES:
-        try:
-            response = requests.get(url, timeout=15)
-            if response.ok:
-                proxies.extend(response.text.splitlines())
-        except Exception as e:
-            print(e)
-    return list(dict.fromkeys(
-        p.strip() for p in proxies
-        if p.strip().startswith("tg://")
-    ))
 
-def publish():
-    proxies = get_proxies()
+    for line in response.text.splitlines():
+        url = line.strip()
+
+        if not url.startswith("https://t.me/proxy?"):
+            continue
+
+        params = parse_qs(urlparse(url).query)
+
+        if all(params.get(key) for key in ("server", "port", "secret")):
+            proxies.append(url)
+
+    proxies = list(dict.fromkeys(proxies))
+
     if not proxies:
-        print("No proxies found")
-        return
+        raise RuntimeError("No valid MTProto proxies found")
 
-    proxy = proxies[0]
+    slot = int(datetime.now(timezone.utc).timestamp() // 1800)
+    proxy = proxies[slot % len(proxies)]
+
+    bot = telebot.TeleBot(TOKEN)
 
     message = (
         "────────────────\n\n"
@@ -40,11 +46,19 @@ def publish():
         "Security : Secure Connection\n"
         "Status   : Stable and Reliable\n"
         "Traffic  : Unlimited Access\n"
-        f"Connect to proxy : {proxy}\n\n"
+        f'Connect to proxy : <a href="{proxy}">پروکسی</a>\n\n'
         "@AvorelProxy"
     )
 
-    bot.send_message(CHANNEL, message)
+    bot.send_message(
+        CHANNEL,
+        message,
+        parse_mode="HTML",
+        disable_web_page_preview=True
+    )
+
+    print(f"Published successfully. Available proxies: {len(proxies)}")
 
 if __name__ == "__main__":
-    pub
+    main()
+
