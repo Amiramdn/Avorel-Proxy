@@ -54,6 +54,6 @@ def main():
     print("Published successfully")
 
 if __name__ == "__main__":
-    main()
+    
 
 
