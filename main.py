@@ -1,5 +1,4 @@
 
-import os
 import requests
 import telebot
 from datetime import datetime
@@ -48,4 +47,4 @@ def publish():
     bot.send_message(CHANNEL, message)
 
 if __name__ == "__main__":
-    publish()
+    pub
