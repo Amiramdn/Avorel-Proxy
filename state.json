@@ -1,6 +1,9 @@
 {
-  "last_update_id": 511167673,
-  "queue": [],
+  "last_update_id": 511167677,
+  "queue": [
+    "https://t.me/proxy?server=62.60.184.191&port=2053&secret=eeNEgYdJvXrFGRMCIMJdCQ",
+    "https://t.me/proxy?server=62.60.184.116&port=2096&secret=eeNEgYdJvXrFGRMCIMJdCQ"
+  ],
   "seen": [
     "https://t.me/proxy?server=62.60.184.137&port=2096&secret=eeNEgYdJvXrFGRMCIMJdCQ",
     "https://t.me/proxy?server=87.248.144.40&port=2096&secret=eeNEgYdJvXrFGRMCIMJdCQ",
@@ -39,6 +42,9 @@
     "https://t.me/proxy?server=62.60.184.167&port=2083&secret=eeNEgYdJvXrFGRMCIMJdCQ",
     "https://t.me/proxy?server=62.60.184.230&port=2096&secret=eeNEgYdJvXrFGRMCIMJdCQ",
     "https://t.me/proxy?server=62.60.184.100&port=2053&secret=eeNEgYdJvXrFGRMCIMJdCQ",
-    "tg://proxy?server=162.55.191.224&port=8443&secret=dd104462821249bd7ac519130220c25d09"
+    "tg://proxy?server=162.55.191.224&port=8443&secret=dd104462821249bd7ac519130220c25d09",
+    "https://t.me/proxy?server=62.60.184.190&port=2053&secret=eeNEgYdJvXrFGRMCIMJdCQ",
+    "https://t.me/proxy?server=62.60.184.191&port=2053&secret=eeNEgYdJvXrFGRMCIMJdCQ",
+    "https://t.me/proxy?server=62.60.184.116&port=2096&secret=eeNEgYdJvXrFGRMCIMJdCQ"
   ]
 }
