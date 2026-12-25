@@ -1,3 +1,4 @@
+
 import os
 import re
 import json
@@ -39,13 +40,26 @@ def extract_proxies(post):
 
     pattern = r'(?:https://t\.me/proxy\?[^\s<>"\']+|tg://proxy\?[^\s<>"\']+)'
 
-    return re.findall(pattern, content)
+    proxies = re.findall(pattern, content)
+
+    entities = (post.entities or []) + (post.caption_entities or [])
+
+    for entity in entities:
+        if entity.type == "url":
+            value = content[entity.offset:entity.offset + entity.length]
+            if value.startswith(("https://t.me/proxy?", "tg://proxy?")):
+                proxies.append(value)
+
+        elif entity.type == "text_link" and entity.url:
+            if entity.url.startswith(("https://t.me/proxy?", "tg://proxy?")):
+                proxies.append(entity.url)
+
+    return list(dict.fromkeys(proxies))
 
 
 def main():
     state = load_state()
 
-    # دریافت پیام‌های جدید کانال خصوصی
     bot.delete_webhook(drop_pending_updates=False)
 
     updates = bot.get_updates(
@@ -55,6 +69,8 @@ def main():
         allowed_updates=["channel_post"]
     )
 
+    print("Received updates:", len(updates))
+
     for update in updates:
         state["last_update_id"] = max(
             state["last_update_id"],
@@ -62,26 +78,40 @@ def main():
         )
 
         post = update.channel_post
-print("UPDATE:", update.update_id)
-print("POST EXISTS:", bool(post))
-if post:
-    print("SOURCE ID:", post.chat.id)
-    print("TEXT:", post.text or post.caption)
-        if post and post.chat.id == SOURCE_CHANNEL:
-            for proxy in extract_proxies(post):
-                proxy = proxy.rstrip(".,،؛")
 
-                if proxy not in state["seen"]:
-                    state["queue"].append(proxy)
-                    state["seen"].append(proxy)
+        print("UPDATE:", update.update_id)
+        print("POST EXISTS:", bool(post))
 
-    # اگر صف خالی باشد
+        if post:
+            print("SOURCE ID:", post.chat.id)
+            print("EXPECTED ID:", SOURCE_CHANNEL)
+            print("TEXT:", post.text or post.caption)
+
+        if not post:
+            continue
+
+        if post.chat.id != SOURCE_CHANNEL:
+            print("Ignored: wrong source channel")
+            continue
+
+        proxies = extract_proxies(post)
+        print("Extracted proxies:", len(proxies))
+
+        for proxy in proxies:
+            proxy = proxy.rstrip(".,،؛")
+
+            if proxy not in state["seen"]:
+                state["queue"].append(proxy)
+                state["seen"].append(proxy)
+                print("Added to queue:", proxy)
+            else:
+                print("Duplicate ignored")
+
     if not state["queue"]:
         save_state(state)
         print("No proxies waiting")
         return
 
-    # انتخاب اولین پروکسی صف
     proxy = state["queue"][0]
 
     if proxy.startswith("tg://"):
@@ -97,7 +127,6 @@ if post:
         "@AvorelProxy"
     )
 
-    # انتشار در کانال عمومی
     bot.send_message(
         TARGET_CHANNEL,
         message,
@@ -105,14 +134,15 @@ if post:
         disable_web_page_preview=True
     )
 
-    # حذف پروکسی منتشرشده از صف
     state["queue"].pop(0)
     save_state(state)
 
     print("Published successfully")
+    print("Remaining in queue:", len(state["queue"]))
 
 
 if __name__ == "__main__":
     main()
+
 
 
