@@ -62,7 +62,11 @@ def main():
         )
 
         post = update.channel_post
-
+print("UPDATE:", update.update_id)
+print("POST EXISTS:", bool(post))
+if post:
+    print("SOURCE ID:", post.chat.id)
+    print("TEXT:", post.text or post.caption)
         if post and post.chat.id == SOURCE_CHANNEL:
             for proxy in extract_proxies(post):
                 proxy = proxy.rstrip(".,،؛")
